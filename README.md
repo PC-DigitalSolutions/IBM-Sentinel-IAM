@@ -50,20 +50,19 @@ Full diagram: [docs/architecture-incident-flow.svg](docs/architecture-incident-f
 
 ## Where things stand
 
-As of **Oct 21, 2026**. The live, detailed tracker is [docs/STATUS.md](docs/STATUS.md). Update it when you finish something.
+As of **Nov 22, 2026 (submission)**. The detailed tracker is [docs/STATUS.md](docs/STATUS.md).
 
 | Piece | State |
 |---|---|
 | Problem, research, design | ✅ Done |
-| `assess_login` tool on the backend (Task 02) | ✅ Built with Bob, tested, live |
+| `assess_login` tool on the backend (Task 02) | ✅ Built with Bob, tested, live on Render |
+| OpenAPI spec for the 3 tools (Task 04) | ✅ Done ([tools/](tools/)) |
+| **Sentinel agent on watsonx Orchestrate (Task 05)** | ✅ **Deployed live** (model GPT-OSS 120B). Instructions as deployed: [agents/sentinel.orchestrate-full.txt](agents/sentinel.orchestrate-full.txt) |
+| Live agent tests | ✅ Critical, Low, Medium and the approval gate pass. See [test results](docs/testing/orchestrate-test-results-2026-11-22.md) |
 | Local Python prototype of the whole agent (`sentinel_iam/`) | ✅ Runs, 21/21 tests pass. Uses an **old** failure rule (see STATUS) |
-| Agent instructions and response playbook | ✅ Written, waiting to be loaded into Orchestrate |
-| Banking threat feed + 5-minute failure flag (Tasks 03, 03b) | ⬜ Next up |
-| Tools and agent in watsonx Orchestrate (Tasks 04, 05, 05b) | ⬜ Not started |
-| Full test pass, tag `v1-tested` (Task 06) | ⬜ Not started |
-| Analyst interviews, timing, written deliverables, video | ⬜ Not started |
-
-**Next milestones:** Oct 25 checkpoint · Nov 1 `v1-tested` · Nov 8 agent frozen · **Nov 22 submission**.
+| Response playbook as a knowledge base (Task 05b) | ⬜ Not attached. Its key rules are in the agent instructions |
+| Banking threat feed + 5-minute failure flag (Tasks 03, 03b) | ⬜ Not done. The live backend returns no failure count; the agent says so |
+| Analyst interviews and own timing measurements | ⬜ Not done. Time figures are industry survey averages |
 
 ---
 

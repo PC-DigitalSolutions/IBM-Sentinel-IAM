@@ -31,8 +31,8 @@ Each task has a prompt file in [bob-tasks/](bob-tasks/). Do them in order: later
 | — | Local prototype `sentinel_iam/` | this | Aldo | Oct 4 | ✅ Done (21/21 tests) | `bob_sessions/aldo-task-02-prototype-2026-10-04.png` |
 | 03 | Re-point threat feed to banking | CyberShield_IV | QA | Oct 21 | ⬜ To do | |
 | 03b | 5-minute failure flag in `assess_login` (backend **and** prototype) | both | QA | Oct 22 | ⬜ To do | |
-| 04 | OpenAPI spec + import 3 tools into Orchestrate | this | QA | Oct 23 | ⬜ To do. **Blocks 05** | |
-| 05 | Sentinel agent in Orchestrate | this | Tech Lead | Oct 27 | ⬜ To do | |
+| 04 | OpenAPI spec + import 3 tools into Orchestrate | this | QA (Sunny); import by Aldo | Oct 23 | ✅ Done Nov 6 (spec), Nov 22 (import) | `bob_sessions/sudhakar-task-04-2026-11-06.png` |
+| 05 | Sentinel agent in Orchestrate | this | Aldo | Oct 27 | ✅ Deployed live Nov 22 | `agents/sentinel.orchestrate-full.txt`, `docs/testing/orchestrate-test-results-2026-11-22.md` |
 | — | Audit log record format | this | Tech Lead | Oct 29 | ⬜ To do | |
 | 05b | Attach response playbook as knowledge base | this | Tech Lead | Oct 29 | ⬜ To do | |
 | 06 | Run scenarios A–L, fix, tag `v1-tested` | this | QA | **Nov 1** | ⬜ To do | `docs/testing/test-sheet.csv` |
