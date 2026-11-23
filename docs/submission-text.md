@@ -45,4 +45,7 @@ Live agent on watsonx Orchestrate (Nov 22, 2026):
 - In our tests the agent relied on `assess_login`, which already checks the threat list, and did not need the other two tools.
 
 ## Prototype link
-<paste the Orchestrate link or the GitHub repo link: https://github.com/PC-DigitalSolutions/IBM-Sentinel-IAM>
+https://github.com/PC-DigitalSolutions/IBM-Sentinel-IAM
+
+## Team
+Submitted by Aldo Chernes Pineda (Team Lead), the only team member. Sudhakar Gavini (Sunny) contributed the OpenAPI tool specification (Task 04). The final form text, including this credit, is in [submission-form-fields.txt](submission-form-fields.txt).

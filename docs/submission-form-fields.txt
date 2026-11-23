@@ -1,0 +1,35 @@
+=== FIELD: Written problem and solution statement ===
+
+Sentinel IAM: an AI agent that helps a bank's security analyst handle a suspicious login in about a minute instead of about an hour. A human approves every action.
+
+THE PROBLEM
+Scenario: at 3:14 AM, a bank customer's account signs in from Lagos, Nigeria, on a device the bank has never seen, from an IP address on a threat list. The customer normally signs in from Newark, New Jersey, during the day. A Tier-2 analyst in the bank's Security Operations Center (SOC) now has to check by hand: Is this location normal for the user? Is the device known? Is the IP malicious? Is this part of an active attack campaign? What should we do, and how hard should we act?
+
+Industry surveys put this manual work at 55 to 75 minutes per alert, while attackers using stolen credentials can move in under 30 minutes. Credential abuse appears in 39% of breaches (Verizon DBIR 2026). Acting too slowly gives an attacker time; acting too hard locks real customers out of their money.
+
+THE SOLUTION
+Sentinel is a single AI agent built on IBM watsonx Orchestrate. The analyst gives it the login alert (user, IP, device, location, time). Sentinel:
+1. Decides which tools to call to gather evidence. Its core tool scores the login against the user's normal behavior and flags impossible travel, a threat-listed IP, a new device and off-hours access.
+2. Assigns a risk level (Low, Medium, High or Critical) and explains why in plain language.
+3. Presents ranked recommendations, best first, each with a reason, following the bank's response policy: Low means keep monitoring, Medium means step-up MFA, High means revoke the session, Critical means revoke the session and reset the credential.
+4. Waits for the analyst's decision. Sentinel never executes an action. When the analyst approves, it writes an audit line marked "executed: false", so there is always a human decision on record.
+
+For the 3:14 AM login above, Sentinel returns "Critical (100/100)" with all four warning signs explained, recommends revoking the session and forcing a credential reset first, and asks for approval, in under a minute. A normal daytime login from the user's own laptop comes back "Low (0/100): no action, keep monitoring", so analysts spend their time only on real threats.
+
+The agent is deployed live and tested against our scenario set (Critical, Low, Medium and the approval step all pass). All data is synthetic; no real customer data is used.
+
+
+=== FIELD: Written statement on technology ===
+
+IBM watsonx Orchestrate: Sentinel is built and deployed live as an agent in watsonx Orchestrate (model: GPT-OSS 120B). Orchestrate holds the agent's instructions (role, mandatory reply format, the bank's response policy, and the rule that it recommends but never executes) and its three tools. We imported the tools into Orchestrate from an OpenAPI specification, so the agent calls our backend directly: assess_login (POST /iam/assess-login, new), get_live_threats (GET /threats/live) and analyze_signal (GET /analyze). The agent chooses which tools to call for each alert. We tested the agent in Orchestrate's preview against our scenario set, saved it as version 1.0.0, and deployed it to the live environment.
+
+IBM Bob: Bob was our core build tool. With Bob we built the new assess_login scoring tool and its automated tests in our existing FastAPI backend: it compares a login with the user's baseline and flags impossible travel, a threat-listed IP, a new device and off-hours access, returning a 0 to 100 score and a risk level. Bob also built a local Python prototype of the full agent loop (ranked actions and an approval gate, 21 passing tests), which we used as the reference for the Orchestrate agent, and the OpenAPI specification we imported into Orchestrate. An AGENTS.md file in the repository gave Bob persistent project context, and each build task was a small, scoped Bob session. The Bob session reports are in the repository's bob_sessions folder.
+
+Contributors: built by Aldo Chernes Pineda (Team Lead). Sudhakar Gavini (Sunny) contributed the OpenAPI specification for the three tools (Task 04), built with IBM Bob; his session report is in bob_sessions.
+
+Backend and data: the backend is an existing FastAPI service that we reused instead of rebuilding, hosted on Render. All test data is synthetic, and IP addresses are RFC 5737 documentation addresses.
+
+
+=== FIELD: Code repository ===
+
+https://github.com/PC-DigitalSolutions/IBM-Sentinel-IAM

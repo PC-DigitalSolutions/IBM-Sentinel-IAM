@@ -1,6 +1,6 @@
 # Project status
 
-**Last updated:** Oct 21, 2026 · **Updated by:** _(your name)_
+**Last updated:** Nov 22, 2026 · **Updated by:** Aldo
 
 This is the one place to check what's done and what's next. **When you finish, start or get blocked on something, update this file in the same commit.** Older status docs in `docs/team/` are history; this file replaces them.
 
@@ -8,15 +8,12 @@ This is the one place to check what's done and what's next. **When you finish, s
 
 ## Team
 
-Fill in your name when you claim a role.
+**Final submission team (Nov 22):** Aldo Chernes Pineda, Team Lead and the only team member on the competition platform. The other members did not contribute to the build.
 
-| Role | Name | Slack handle |
-|---|---|---|
-| Team Lead / Advisor | Aldo | |
-| Technical Lead | | |
-| Technical Support / QA | | |
-| Research & Documentation Lead | | |
-| Communications & Demo Lead | | |
+| Person | Contribution |
+|---|---|
+| Aldo Chernes Pineda | Design, research, Task 02, prototype, agent instructions, Task 05 (Orchestrate agent built, tested, deployed), written deliverables, video |
+| Sudhakar Gavini (Sunny), contributor | Task 04: OpenAPI spec for the three tools (Nov 6) |
 
 ---
 
@@ -54,7 +51,7 @@ Status key: ⬜ To do · 🟦 In progress · ⛔ Blocked · ✅ Done
 | Technology statement | Research + Tech Lead | Nov 8 | Nov 20 | ⬜ |
 | Written problem + solution + prototype link | Research | Nov 8 | Nov 20 | ⬜ |
 | 3-minute video (record only after `v1-tested`) | Comms | Nov 8 | Nov 20 | ⬜ |
-| `bob_sessions/` screenshots from **every** member | Everyone (QA checks) | ongoing | Nov 21 | 🟦 Aldo's done; 4 members to go |
+| `bob_sessions/` screenshots from **every** member | Everyone (QA checks) | ongoing | Nov 21 | ✅ Aldo's and Sunny's sessions exported |
 
 ---
 
@@ -63,10 +60,7 @@ Status key: ⬜ To do · 🟦 In progress · ⛔ Blocked · ✅ Done
 | Member | 6 SkillsBuild courses + W6 deliverable (due Oct 25) | At least 1 Bob session exported |
 |---|---|---|
 | Aldo | 🟦 | ✅ |
-| | ⬜ | ⬜ |
-| | ⬜ | ⬜ |
-| | ⬜ | ⬜ |
-| | ⬜ | ⬜ |
+| Sunny (contributor) | — | ✅ |
 
 ---
 

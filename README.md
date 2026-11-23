@@ -151,22 +151,21 @@ Some older docs still describe earlier designs (four agents, a 15-minute failure
 
 ## Who does what
 
-| Role | Owns |
-|---|---|
-| Team Lead / Advisor (Aldo) | Answers questions, signs off on design changes and the final package. Not assigned build tasks |
-| Technical Lead | The agent in Orchestrate (Tasks 05, 05b), audit log, agent freeze |
-| Technical Support / QA | Threat feed and failure flag (03, 03b), Orchestrate tools (04), test pass (06), timing |
-| Research & Documentation Lead | Analyst interviews, white paper, written statements |
-| Communications & Demo Lead | Demo script, checkpoint deck, 3-minute video, submission packaging |
+**Final submission team:** Aldo Chernes Pineda (Team Lead), submitting as the only team member.
 
-Names are recorded in [docs/STATUS.md](docs/STATUS.md#team). Role details: [docs/team/team-playbook.md](docs/team/team-playbook.md).
+| Person | Contribution |
+|---|---|
+| Aldo Chernes Pineda | Problem, research and design; `assess_login` tool and tests with IBM Bob (Task 02); local prototype; agent instructions; Sentinel agent built, tested and deployed on watsonx Orchestrate (Task 05); written deliverables and video |
+| Sudhakar Gavini (Sunny), contributor | OpenAPI specification for the three tools, built with IBM Bob (Task 04) |
+
+The project started with a five-member team. The other members did not contribute to the build, so the final submission lists only Aldo, with Sunny credited for his work. The original role plan is in [docs/team/team-playbook.md](docs/team/team-playbook.md) (history).
 
 ---
 
 ## For reviewers: a 5-minute tour
 
 1. **What and why:** the top of this page, then [docs/build-spec.md](docs/build-spec.md) sections 1 to 3.
-2. **The agent's behavior:** [agents/sentinel.instructions.md](agents/sentinel.instructions.md). It defines the goal, the guardrails and the reply format.
+2. **The agent's behavior:** [agents/sentinel.orchestrate-full.txt](agents/sentinel.orchestrate-full.txt) is the exact text deployed in watsonx Orchestrate. It defines the goal, the guardrails and the reply format. Live test results: [docs/testing/orchestrate-test-results-2026-11-22.md](docs/testing/orchestrate-test-results-2026-11-22.md).
 3. **How we prove it works:** [tests/scenarios.json](tests/scenarios.json) and [docs/testing/test-sheet.md](docs/testing/test-sheet.md). There are 12 scenarios, from normal logins to account takeover.
 4. **Evidence that IBM Bob built it:** [bob_sessions/](bob_sessions/README.md).
 5. **Where the numbers come from:** [docs/research/research-evidence.md](docs/research/research-evidence.md).
