@@ -16,7 +16,7 @@ orchestrate tools import --help
 
 `https://cybershield-iv.onrender.com`
 
-This is a free-tier Render deployment. **The service sleeps when idle; the first call after a sleep period can take up to a minute.** If the call times out, retry once before investigating further.
+This is a Render **Starter** (paid) instance, so it stays awake: on Nov 27, 2026, `assess_login` answered in under 1 second. If a call times out, retry once before investigating further.
 
 ## Fallback servers
 

@@ -2,8 +2,8 @@
 
 **Owner:** Aldo · Team Bastion (one person) · Check each box as you go.
 
-## 1. Wake the backend (1 min, do this first)
-- [ ] Open https://cybershield-iv.onrender.com/status in a browser. The free tier sleeps, so the first load can take up to a minute. Wait until it answers before you test the agent.
+## 1. Backend check ✅ (done Nov 27, 10:58 AM)
+- [x] Render Starter plan, always on (no cold start). Live deploy `222e7f6`. `POST /iam/assess-login` answered in under 1 s: A = Critical 100, F = High 55, G = 404 unknown user. `/threats/live` returns 200.
 
 ## 2. Attach the playbook as Sentinel's knowledge base (5 min)
 The agent instructions already tell Sentinel to cite `sentinel_response_playbook`. It must exist, or the agent may cite sections that aren't there.
