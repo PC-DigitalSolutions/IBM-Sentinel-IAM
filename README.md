@@ -50,7 +50,7 @@ Full diagram: [docs/architecture-incident-flow.svg](docs/architecture-incident-f
 
 ## Where things stand
 
-As of **Nov 22, 2026 (submission)**. The detailed tracker is [docs/STATUS.md](docs/STATUS.md).
+As of **Nov 27, 2026 (final submission)**. The detailed tracker is [docs/STATUS.md](docs/STATUS.md).
 
 | Piece | State |
 |---|---|
@@ -59,7 +59,7 @@ As of **Nov 22, 2026 (submission)**. The detailed tracker is [docs/STATUS.md](do
 | OpenAPI spec for the 3 tools (Task 04) | ✅ Done ([tools/](tools/)) |
 | **Sentinel agent on watsonx Orchestrate (Task 05)** | ✅ **Deployed live** (model GPT-OSS 120B). Instructions as deployed: [agents/sentinel.orchestrate-full.txt](agents/sentinel.orchestrate-full.txt) |
 | Live agent tests | ✅ Critical, Low, Medium and the approval gate pass. See [test results](docs/testing/orchestrate-test-results-2026-11-22.md) |
-| Local Python prototype of the whole agent (`sentinel_iam/`) | ✅ Runs, 21/21 tests pass. Uses an **old** failure rule (see STATUS) |
+| Local Python prototype of the whole agent (`sentinel_iam/`) | ✅ Runs, 38/38 tests pass. Uses the 5-minute failure rule, ranks the playbook default first, and never executes (approvals are recorded with `executed: false`) |
 | Response playbook as a knowledge base (Task 05b) | ⬜ Not attached. Its key rules are in the agent instructions |
 | Banking threat feed + 5-minute failure flag (Tasks 03, 03b) | ⬜ Not done. The live backend returns no failure count; the agent says so |
 | Analyst interviews and own timing measurements | ⬜ Not done. Time figures are industry survey averages |
@@ -79,7 +79,7 @@ py -m pytest tests -q
 ```
 
 - `sample_run.py` runs the local prototype on one fake alert and prints the risk, the ranked actions, and the approval gate.
-- `pytest tests -q` should print **21 passed**.
+- `pytest tests -q` should print **38 passed**.
 
 All data is fictional. IPs come from the documentation ranges `203.0.113.x`, `198.51.100.x`, `192.0.2.x`. Never add real data.
 
@@ -106,8 +106,9 @@ sentinel-iam/
 ├── CONTRIBUTING.md         ← how we work: Bob rules, evidence, commits, status posts
 ├── AGENTS.md               ← context file IBM Bob reads automatically. Keep it short and current
 ├── agents/
-│   └── sentinel.instructions.md   ← the agent's "brain": what to paste into Orchestrate
-├── tools/                  ← (empty) Task 04 puts the OpenAPI tool spec here
+│   ├── sentinel.orchestrate-full.txt  ← the instructions exactly as deployed in Orchestrate
+│   └── sentinel.instructions.md   ← the readable source of those instructions
+├── tools/                  ← OpenAPI spec for the 3 tools, imported into Orchestrate (Task 04)
 ├── sentinel_iam/           ← local Python prototype of the agent (reference + backup demo)
 ├── sample_run.py           ← runs the prototype once
 ├── tests/
@@ -151,7 +152,7 @@ Some older docs still describe earlier designs (four agents, a 15-minute failure
 
 ## Who does what
 
-**Final submission team:** Aldo Chernes Pineda (Team Lead), submitting as the only team member.
+**Team Bastion today is one person:** Aldo Chernes Pineda (Team Lead), who submits the final project as the only team member.
 
 | Person | Contribution |
 |---|---|
@@ -159,6 +160,9 @@ Some older docs still describe earlier designs (four agents, a 15-minute failure
 | Sudhakar Gavini (Sunny), contributor | OpenAPI specification for the three tools, built with IBM Bob (Task 04) |
 
 The project started with a five-member team. The other members did not contribute to the build, so the final submission lists only Aldo, with Sunny credited for his work. The original role plan is in [docs/team/team-playbook.md](docs/team/team-playbook.md) (history).
+
+### Acknowledgment
+Thank you to **Sudhakar Gavini (Sunny)**. He joined late, during the build phase, and still delivered when it counted. Working in IBM Bob, he wrote the OpenAPI specification for all three Sentinel tools ([tools/sentinel-tools.openapi.yaml](tools/sentinel-tools.openapi.yaml), Task 04, Nov 6). It is the file that connects the live agent in watsonx Orchestrate to our backend: every tool call Sentinel makes goes through his spec. His Bob session report is in [bob_sessions/](bob_sessions/README.md).
 
 ---
 

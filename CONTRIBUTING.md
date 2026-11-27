@@ -72,7 +72,7 @@ Thresholds, actions, tool contracts and guardrails are settled. To change one:
 
 ## Testing
 
-- **Prototype unit tests:** `py -m pytest tests -q` (should say 21 passed).
+- **Prototype unit tests:** `py -m pytest tests -q` (should say 38 passed).
 - **Backend tests:** in CyberShield_IV, `python -m pytest tests/test_assess_login.py -q`.
 - **Agent tests:** run scenarios A to L in Orchestrate chat; log **one row per run** in [`docs/testing/test-sheet.csv`](docs/testing/test-sheet.csv). Pass bar: [`docs/testing/test-sheet.md`](docs/testing/test-sheet.md).
 - After **any** fix, re-run **every** scenario, not just the one that failed.

@@ -77,8 +77,9 @@ class SentinelAgent:
 
         summary_lines: list[str] = [
             f"Sentinel decision: {tier}",
-            f"Failure count: {assessment.get('failure_count', '?')} "
-            f"(trigger: {assessment.get('trigger_dimension', 'none')})",
+            f"Failed sign-ins in the last {assessment.get('auth_failure_window_minutes', 5)} minutes: "
+            f"{assessment.get('auth_failures_in_window', 0)}"
+            + (" (case flagged)" if assessment.get("failure_flag") else ""),
         ]
 
         if assessment.get("escalation_signals"):
@@ -86,27 +87,24 @@ class SentinelAgent:
                 f"Escalation signals: {', '.join(assessment['escalation_signals'])}"
             )
 
-        if tier == TIER_INVESTIGATE:
+        if assessment.get("error"):
             summary_lines.append(
-                "Agent investigates: tools called, actions ranked — no analyst required "
-                "unless signals escalate."
+                f"Evidence gap: {assessment['error']} No risk level assigned."
             )
         elif tier == TIER_APPROVAL_REQUIRED:
-            summary_lines.append(
-                "Solution ready: top action held for analyst approval."
-            )
-            if assessment.get("error"):
-                summary_lines.append(
-                    f"Evidence gap: {assessment['error']} — escalating to analyst."
-                )
+            summary_lines.append("Solution ready: the top recommendation is held for analyst approval.")
+        elif tier == TIER_INVESTIGATE:
+            summary_lines.append("Recommendation ready: step-up MFA ranks first, pending analyst approval.")
         else:  # NORMAL
-            summary_lines.append("Failures are evidence only; no immediate action required.")
+            summary_lines.append("No risk signals justify a response; monitoring continues.")
+
+        summary_lines.append("Sentinel recommends only. Nothing is executed without an analyst's approval.")
 
         if assessment.get("ranked_actions"):
             summary_lines.append("Ranked actions:")
             for item in assessment["ranked_actions"]:
                 summary_lines.append(
-                    f"  {item['rank']}. {item['action']} — {item['reason']}"
+                    f"  {item['rank']}. {item['action']}: {item['reason']}"
                 )
 
         assessment["agent_summary"] = "\n".join(summary_lines)
@@ -139,51 +137,48 @@ class SentinelAgent:
         """
         user_id = assessment.get("user_id", "UNKNOWN")
         decision_l = decision.lower()
+        ranked = assessment.get("ranked_actions", [])
+        # Sentinel never executes. An approval is recorded and handed to the
+        # bank's operations team, so `executed` is always False here.
+        assessment["executed"] = False
 
         if decision_l == "approve":
-            top = assessment["ranked_actions"][0]["action"]
-            execution_log = (
-                f"[APPROVED] Executing: {top} for account {user_id}. "
-                f"Action confirmed and logged."
-            )
+            top = ranked[0]["action"] if ranked else None
             assessment["analyst_decision"] = "approve"
-            assessment["executed_action"] = top
-            assessment["execution_log"] = execution_log
-            log.info("Analyst approved action '%s' for %s", top, user_id)
+            assessment["approved_action"] = top
+            assessment["execution_log"] = (
+                f"[APPROVED] Analyst approved: {top} for account {user_id}. "
+                f"Not executed by Sentinel; handed to the operations team. executed: false"
+            )
+            log.info("Analyst approved '%s' for %s", top, user_id)
 
         elif decision_l == "override":
             if not override_action:
                 assessment["analyst_decision"] = "override_error"
-                assessment["execution_log"] = (
-                    "Override requires override_action to be specified."
-                )
+                assessment["execution_log"] = "Override requires override_action to be specified."
                 return assessment
-            # Re-rank with override action first
-            original_ranked = assessment.get("ranked_actions", [])
-            reranked = [r for r in original_ranked if r["action"] == override_action]
-            reranked += [r for r in original_ranked if r["action"] != override_action]
-            assessment["ranked_actions"] = [
-                {**r, "rank": i + 1} for i, r in enumerate(reranked)
-            ]
-            execution_log = (
-                f"[OVERRIDE] Analyst chose: {override_action} for account {user_id}. "
-                f"Re-ranked and executed. Original top action was: "
-                f"{original_ranked[0]['action'] if original_ranked else 'unknown'}."
-            )
+            reranked = [r for r in ranked if r["action"] == override_action]
+            reranked += [r for r in ranked if r["action"] != override_action]
+            assessment["ranked_actions"] = [{**r, "rank": i + 1} for i, r in enumerate(reranked)]
             assessment["analyst_decision"] = "override"
-            assessment["executed_action"] = override_action
-            assessment["execution_log"] = execution_log
+            assessment["approved_action"] = override_action
+            assessment["execution_log"] = (
+                f"[OVERRIDE] Analyst chose: {override_action} for account {user_id}. "
+                f"Sentinel's top recommendation was: {ranked[0]['action'] if ranked else 'none'}. "
+                f"Not executed by Sentinel. executed: false"
+            )
             log.info("Analyst overrode to '%s' for %s", override_action, user_id)
 
         elif decision_l == "reject":
-            execution_log = (
-                f"[REJECTED] Analyst rejected all actions for account {user_id}. "
-                f"No action taken. Logged for audit."
-            )
+            next_best = ranked[1]["action"] if len(ranked) > 1 else None
             assessment["analyst_decision"] = "reject"
-            assessment["executed_action"] = None
-            assessment["execution_log"] = execution_log
-            log.info("Analyst rejected action for %s", user_id)
+            assessment["approved_action"] = None
+            assessment["next_best_action"] = next_best
+            assessment["execution_log"] = (
+                f"[REJECTED] Analyst rejected the recommendation for account {user_id}. "
+                f"Case stays open. Next-best option: {next_best}. executed: false"
+            )
+            log.info("Analyst rejected the recommendation for %s", user_id)
 
         else:
             assessment["analyst_decision"] = "unknown"

@@ -1,6 +1,6 @@
 # Project status
 
-**Last updated:** Nov 22, 2026 · **Updated by:** Aldo
+**Last updated:** Nov 27, 2026 · **Updated by:** Aldo
 
 This is the one place to check what's done and what's next. **When you finish, start or get blocked on something, update this file in the same commit.** Older status docs in `docs/team/` are history; this file replaces them.
 
@@ -8,7 +8,7 @@ This is the one place to check what's done and what's next. **When you finish, s
 
 ## Team
 
-**Final submission team (Nov 22):** Aldo Chernes Pineda, Team Lead and the only team member on the competition platform. The other members did not contribute to the build.
+**Team Bastion is now one person:** Aldo Chernes Pineda, Team Lead and the only team member on the competition platform. Sudhakar Gavini (Sunny) is credited as a contributor for Task 04. The other members did not contribute to the build.
 
 | Person | Contribution |
 |---|---|
@@ -25,7 +25,7 @@ Each task has a prompt file in [bob-tasks/](bob-tasks/). Do them in order: later
 |---|---|---|---|---|---|---|
 | 01 | Repo scaffold + `AGENTS.md` | this | Aldo | Sep 30 | ✅ Done | Commit history |
 | 02 | `POST /iam/assess-login` + tests | CyberShield_IV | Aldo | Oct 3 | ✅ Done (6/6 tests, live on Render) | `bob_sessions/aldo-task-02-2026-10-03.png` |
-| — | Local prototype `sentinel_iam/` | this | Aldo | Oct 4 | ✅ Done (21/21 tests) | `bob_sessions/aldo-task-02-prototype-2026-10-04.png` |
+| — | Local prototype `sentinel_iam/` | this | Aldo | Oct 4 | ✅ Done; aligned Nov 27 to the 5-minute rule and recommend-only approvals (38/38 tests) | `bob_sessions/aldo-task-02-prototype-2026-10-04.png` |
 | 03 | Re-point threat feed to banking | CyberShield_IV | QA | Oct 21 | ⬜ To do | |
 | 03b | 5-minute failure flag in `assess_login` (backend **and** prototype) | both | QA | Oct 22 | ⬜ To do | |
 | 04 | OpenAPI spec + import 3 tools into Orchestrate | this | QA (Sunny); import by Aldo | Oct 23 | ✅ Done Nov 6 (spec), Nov 22 (import) | `bob_sessions/sudhakar-task-04-2026-11-06.png` |
@@ -43,14 +43,14 @@ Status key: ⬜ To do · 🟦 In progress · ⛔ Blocked · ✅ Done
 
 | Deliverable | Owner | Draft | Final | Status |
 |---|---|---|---|---|
-| Demo script | Comms | Oct 23 | | ⬜ |
-| Oct 25 checkpoint deck | Comms | Oct 24 | Oct 25 | ⬜ |
+| Demo script | Aldo | Nov 22 | Nov 22 | ✅ [video-script.md](video-script.md) |
+| Oct 25 checkpoint deck | Comms | Oct 24 | Oct 25 | ⬜ Not delivered by the team |
 | 3–5 analyst interviews | Research | Oct 21 start | Nov 1 | ⬜ |
 | Persona + as-is journey (updated with interviews) | Research | | Nov 3 | ⬜ |
 | White paper / procedure manual | Research | Nov 8 | Nov 20 | ⬜ |
-| Technology statement | Research + Tech Lead | Nov 8 | Nov 20 | ⬜ |
-| Written problem + solution + prototype link | Research | Nov 8 | Nov 20 | ⬜ |
-| 3-minute video (record only after `v1-tested`) | Comms | Nov 8 | Nov 20 | ⬜ |
+| Technology statement | Aldo | Nov 22 | Nov 27 | ✅ [submission-form-fields.txt](submission-form-fields.txt) |
+| Written problem + solution + prototype link | Aldo | Nov 22 | Nov 27 | ✅ [submission-form-fields.txt](submission-form-fields.txt) |
+| 3-minute video | Aldo | Nov 22 | Nov 22 | ✅ https://youtu.be/6DkDkRxjicQ |
 | `bob_sessions/` screenshots from **every** member | Everyone (QA checks) | ongoing | Nov 21 | ✅ Aldo's and Sunny's sessions exported |
 
 ---
@@ -59,7 +59,7 @@ Status key: ⬜ To do · 🟦 In progress · ⛔ Blocked · ✅ Done
 
 | Member | 6 SkillsBuild courses + W6 deliverable (due Oct 25) | At least 1 Bob session exported |
 |---|---|---|
-| Aldo | 🟦 | ✅ |
+| Aldo | ✅ (learning path 100%) | ✅ |
 | Sunny (contributor) | — | ✅ |
 
 ---
@@ -84,8 +84,6 @@ Status key: ⬜ To do · 🟦 In progress · ⛔ Blocked · ✅ Done
 
 | Issue | Where | Fix in |
 |---|---|---|
-| Prototype uses retired 15-minute / 4-failure rule | `sentinel_iam/tools/assess_login.py` | Task 03b |
-| Prototype ranks "Block session" above step-up MFA for Medium | same file | Task 03b |
 | Plain `pytest` fails if a stray nested copy of the repo exists locally; use `pytest tests` | local folders | Delete the stray copy |
 | Older team docs mention 4 agents, 3 members, 15-minute window | `docs/sentinel-iam-knowledge.md`, `docs/team/*` | Marked historical in [docs/README.md](README.md) |
 | No primary research yet (no analyst interviews) | — | Research Lead |

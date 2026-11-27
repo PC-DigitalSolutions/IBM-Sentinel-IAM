@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from sentinel_iam.agent import SentinelAgent
 
-# Scenario A: Critical (impossible travel + threat IP + new device + off-hours)
+# Scenario B input (overwritten below by scenario C, the one this script runs)
 login_event = {
     "user_id": "jdoe",
     "timestamp": "2026-10-02T14:00:00Z",

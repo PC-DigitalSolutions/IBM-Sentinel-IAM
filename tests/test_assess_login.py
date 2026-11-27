@@ -14,8 +14,11 @@ from unittest.mock import patch
 from sentinel_iam.tools.assess_login import (
     assess_login,
     FAILURE_WINDOW_MINUTES,
-    AGENT_TRIGGER_FAILURES,
-    APPROVAL_GATE_FAILURES,
+    FAILURE_FLAG_THRESHOLD,
+    ACTION_REVOKE_AND_RESET,
+    ACTION_REVOKE,
+    ACTION_STEP_UP_MFA,
+    ACTION_MONITOR,
     TIER_NORMAL,
     TIER_INVESTIGATE,
     TIER_APPROVAL_REQUIRED,
@@ -276,6 +279,9 @@ def test_tool_failure_escalates():
     assert result["tier"] == TIER_APPROVAL_REQUIRED
     assert "tool_failure" in result["flags"]
     assert "error" in result
+    # Never decide without the evidence: no score, no level (playbook 6)
+    assert result["risk_score"] is None
+    assert result["risk_level"] == "Undetermined"
     assert "approval_gate_output" in result
     assert "AWAITING ANALYST APPROVAL" in result["approval_gate_output"]
 
@@ -366,7 +372,7 @@ def test_tools_registered_in_agent():
     assert "assess_login" in TOOLS
 
 
-def test_analyst_approve_executes_top_action():
+def test_analyst_approve_records_but_never_executes():
     agent = SentinelAgent()
     assessment = agent.run(
         make_event(user_id="mgarcia", source_ip="203.0.113.66",
@@ -377,8 +383,10 @@ def test_analyst_approve_executes_top_action():
     assert assessment["tier"] == TIER_APPROVAL_REQUIRED
     updated = agent.handle_analyst_decision(assessment, "approve")
     assert updated["analyst_decision"] == "approve"
-    assert updated["executed_action"] == "Block session and force credential reset"
+    assert updated["approved_action"] == ACTION_REVOKE
+    assert updated["executed"] is False
     assert "[APPROVED]" in updated["execution_log"]
+    assert "Not executed by Sentinel" in updated["execution_log"]
 
 
 def test_analyst_override_reranks():
@@ -389,10 +397,11 @@ def test_analyst_override_reranks():
                    timestamp="2026-10-02T16:00:00Z"),
         MGARCIA_HISTORY, [],
     )
-    override = "Require step-up authentication (MFA)"
+    override = ACTION_STEP_UP_MFA
     updated = agent.handle_analyst_decision(assessment, "override", override_action=override)
     assert updated["analyst_decision"] == "override"
-    assert updated["executed_action"] == override
+    assert updated["approved_action"] == override
+    assert updated["executed"] is False
     assert updated["ranked_actions"][0]["action"] == override
     assert "[OVERRIDE]" in updated["execution_log"]
 
@@ -407,8 +416,11 @@ def test_analyst_reject_takes_no_action():
     )
     updated = agent.handle_analyst_decision(assessment, "reject")
     assert updated["analyst_decision"] == "reject"
-    assert updated["executed_action"] is None
+    assert updated["approved_action"] is None
+    assert updated["executed"] is False
+    assert updated["next_best_action"] == ACTION_REVOKE_AND_RESET
     assert "[REJECTED]" in updated["execution_log"]
+    assert "Case stays open" in updated["execution_log"]
 
 
 def test_ranked_actions_complete_and_ordered():
@@ -416,3 +428,111 @@ def test_ranked_actions_complete_and_ordered():
     result = assess_login(make_event(), JDOE_HISTORY, [])
     assert len(result["ranked_actions"]) == len(CANDIDATE_ACTIONS)
     assert [a["rank"] for a in result["ranked_actions"]] == list(range(1, len(CANDIDATE_ACTIONS) + 1))
+
+
+# ---------------------------------------------------------------------------
+# Playbook ranking: the default response for each level ranks first
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("kwargs, profile, history, level, top", [
+    (dict(source_ip="203.0.113.66", geolocation="Lagos, NG", device_id="win-unknown-7f2",
+          timestamp="2026-10-02T03:14:00Z"), JDOE_PROFILE, JDOE_HISTORY, "Critical", ACTION_REVOKE_AND_RESET),
+    (dict(user_id="mgarcia", source_ip="203.0.113.66", geolocation="Miami, US",
+          device_id="android-unknown-9a2", timestamp="2026-10-02T16:00:00Z"),
+     MGARCIA_PROFILE, MGARCIA_HISTORY, "High", ACTION_REVOKE),
+    (dict(user_id="mgarcia", source_ip="198.51.100.45", geolocation="Miami, US",
+          device_id="win-unknown-3c1", timestamp="2026-10-02T15:30:00Z"),
+     MGARCIA_PROFILE, MGARCIA_HISTORY, "Medium", ACTION_STEP_UP_MFA),
+    (dict(timestamp="2026-10-02T14:00:00Z"), JDOE_PROFILE, JDOE_HISTORY, "Low", ACTION_MONITOR),
+])
+def test_default_response_ranks_first(kwargs, profile, history, level, top):
+    result = assess_login(make_event(**kwargs), history, [], user_profile=profile)
+    assert result["risk_level"] == level
+    assert result["ranked_actions"][0]["action"] == top
+
+
+# ---------------------------------------------------------------------------
+# Authentication-failure rule: 2+ failures in 5 minutes flags the case
+# ---------------------------------------------------------------------------
+
+K_ALERT_TS = "2026-10-02T17:00:00Z"
+
+
+def failure(user_id: str, timestamp: str) -> dict:
+    return {"user_id": user_id, "source_ip": "198.51.100.20", "timestamp": timestamp, "outcome": "failure"}
+
+
+def test_rule_constants_match_policy():
+    assert FAILURE_WINDOW_MINUTES == 5
+    assert FAILURE_FLAG_THRESHOLD == 2
+
+
+@pytest.mark.parametrize("n, flagged", [(0, False), (1, False), (2, True), (3, True), (4, True)])
+def test_failure_count_flags_at_two(n, flagged):
+    log_ = [failure("jdoe", f"2026-10-02T16:5{6 + (i % 4)}:00Z") for i in range(n)]
+    result = assess_login(make_event(timestamp=K_ALERT_TS), JDOE_HISTORY, log_, user_profile=JDOE_PROFILE)
+    assert result["auth_failures_in_window"] == n
+    assert result["failure_flag"] is flagged
+
+
+def test_scenario_k_flagged_low_ranks_step_up_mfa_first():
+    """K: jdoe, normal login at 17:00 with 2 failures at 16:56 and 16:58."""
+    log_ = [failure("jdoe", "2026-10-02T16:56:00Z"), failure("jdoe", "2026-10-02T16:58:00Z")]
+    result = assess_login(make_event(timestamp=K_ALERT_TS), JDOE_HISTORY, log_, user_profile=JDOE_PROFILE)
+    assert result["risk_level"] == "Low"
+    assert result["failure_flag"] is True
+    assert result["ranked_actions"][0]["action"] == ACTION_STEP_UP_MFA
+    assert result["tier"] == TIER_INVESTIGATE
+
+
+def test_scenario_l_failures_outside_window_do_not_flag():
+    """L: mgarcia at 18:00; failures at 17:50 and 17:54 are outside the 5 minutes."""
+    log_ = [failure("mgarcia", "2026-10-02T17:50:00Z"), failure("mgarcia", "2026-10-02T17:54:00Z")]
+    result = assess_login(
+        make_event(user_id="mgarcia", source_ip="198.51.100.45", geolocation="Miami, US",
+                   device_id="mac-mgarcia", timestamp="2026-10-02T18:00:00Z"),
+        MGARCIA_HISTORY, log_, user_profile=MGARCIA_PROFILE,
+    )
+    assert result["auth_failures_in_window"] == 0
+    assert result["failure_flag"] is False
+    assert result["ranked_actions"][0]["action"] == ACTION_MONITOR
+
+
+@pytest.mark.parametrize("failure_ts, counted", [
+    ("2026-10-02T16:55:00Z", True),    # exactly 5:00 before the alert
+    ("2026-10-02T16:54:59Z", False),   # 5:01 before
+    ("2026-10-02T17:00:30Z", False),   # after the alert
+])
+def test_failure_window_edges(failure_ts, counted):
+    log_ = [failure("jdoe", failure_ts)]
+    result = assess_login(make_event(timestamp=K_ALERT_TS), JDOE_HISTORY, log_, user_profile=JDOE_PROFILE)
+    assert result["auth_failures_in_window"] == (1 if counted else 0)
+
+
+def test_other_accounts_failures_do_not_count():
+    log_ = [failure("mgarcia", "2026-10-02T16:58:00Z"), failure("mgarcia", "2026-10-02T16:59:00Z")]
+    result = assess_login(make_event(timestamp=K_ALERT_TS), JDOE_HISTORY, log_, user_profile=JDOE_PROFILE)
+    assert result["failure_flag"] is False
+
+
+# ---------------------------------------------------------------------------
+# Recommend, never execute: no output claims an action was taken
+# ---------------------------------------------------------------------------
+
+EXECUTION_CLAIM = re.compile(r"(executing|executed:? true|session blocked|has been (revoked|reset|blocked))",
+                             re.IGNORECASE)
+
+
+def test_no_output_claims_execution():
+    agent = SentinelAgent()
+    result = agent.run(
+        make_event(user_id="mgarcia", source_ip="203.0.113.66",
+                   device_id="android-unknown-9a2", timestamp="2026-10-02T16:00:00Z"),
+        MGARCIA_HISTORY, [],
+    )
+    texts = [result["agent_summary"], result["approval_gate_output"],
+             *[a["reason"] for a in result["ranked_actions"]]]
+    for decision in ("approve", "reject"):
+        texts.append(agent.handle_analyst_decision(dict(result), decision)["execution_log"])
+    for text in texts:
+        assert EXECUTION_CLAIM.search(text) is None, text

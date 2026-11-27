@@ -27,7 +27,7 @@ Sentinel is one AI agent built on IBM watsonx Orchestrate. Given a login alert (
 - **Data:** all data is synthetic. IPs are RFC 5737 documentation addresses. No real customer data is used.
 
 ## Test results
-Backend: 21 automated tests pass (pytest) against scenarios A to J.
+Backend (CyberShield_IV): 6 automated tests for `assess_login`. Local prototype: 38 automated tests pass (pytest), covering scenarios A to L, the 5-minute failure rule and its window edges, playbook ranking per risk level, and a check that no output claims an action was executed.
 
 Live agent on watsonx Orchestrate (Nov 22, 2026):
 
@@ -44,8 +44,14 @@ Live agent on watsonx Orchestrate (Nov 22, 2026):
 - The response playbook is written into the agent's instructions; it is not yet attached as a separate knowledge base.
 - In our tests the agent relied on `assess_login`, which already checks the threat list, and did not need the other two tools.
 
+## Roadmap (next steps, not built yet)
+- **Tamper-evident audit trail:** a `record_decision` tool that stores each analyst decision in a hash chain, so any later edit to the record is detectable.
+- **Prompt-injection hardening:** alert fields come from attackers; add a red-team scenario where a field tries to instruct the agent, and show Sentinel ignoring it.
+- **Banking threat feed and live failure count** on the backend (Tasks 03 and 03b), so the live agent applies the 5-minute rule that the prototype already enforces.
+- **Measured time savings:** time analysts on the 12 scenarios by hand and with Sentinel, using `docs/testing/timing-protocol.md`.
+
 ## Prototype link
 https://github.com/PC-DigitalSolutions/IBM-Sentinel-IAM
 
 ## Team
-Submitted by Aldo Chernes Pineda (Team Lead), the only team member. Sudhakar Gavini (Sunny) contributed the OpenAPI tool specification (Task 04). The final form text, including this credit, is in [submission-form-fields.txt](submission-form-fields.txt).
+Team Bastion is now one person: Aldo Chernes Pineda (Team Lead), who submits as the only team member. With thanks to Sudhakar Gavini (Sunny), who built the OpenAPI specification for all three tools with IBM Bob (Task 04). It is the file that connects the Orchestrate agent to the backend. The final form text, including this credit, is in [submission-form-fields.txt](submission-form-fields.txt).

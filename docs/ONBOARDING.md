@@ -57,7 +57,7 @@ py sample_run.py
 py -m pytest tests -q
 ```
 
-**Done when** you see the sample output (a risk level, ranked actions, an approval block) and `21 passed`.
+**Done when** you see the sample output (a risk level, ranked actions, an approval block) and `38 passed`.
 
 > **Run `pytest tests`, not plain `pytest`.** A stray copy of the project in some local folders makes plain `pytest` fail with "import file mismatch". Pointing it at `tests` avoids that.
 
