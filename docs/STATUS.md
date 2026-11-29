@@ -31,8 +31,9 @@ Each task has a prompt file in [bob-tasks/](bob-tasks/). Do them in order: later
 | 04 | OpenAPI spec + import 3 tools into Orchestrate | this | QA (Sunny); import by Aldo | Oct 23 | ✅ Done Nov 6 (spec), Nov 22 (import) | `bob_sessions/sudhakar-task-04-2026-11-06.png` |
 | 05 | Sentinel agent in Orchestrate | this | Aldo | Oct 27 | ✅ Deployed live Nov 22 | `agents/sentinel.orchestrate-full.txt`, `docs/testing/orchestrate-test-results-2026-11-22.md` |
 | — | Audit log record format | this | Tech Lead | Oct 29 | ⬜ To do | |
-| 05b | Attach response playbook as knowledge base | this | Tech Lead | Oct 29 | ⬜ To do | |
-| 06 | Run scenarios A–L, fix, tag `v1-tested` | this | QA | **Nov 1** | ⬜ To do | `docs/testing/test-sheet.csv` |
+| 05b | Attach response playbook as knowledge base | this | Aldo | Oct 29 | ✅ Done Nov 28 | `docs/knowledge/sentinel-response-playbook.txt` |
+| — | 6 guardrail guidelines + prompt-injection defense (scenario M) | this | Aldo | Nov 28 | ✅ Done Nov 29 | `agents/sentinel.guidelines.md` |
+| 06 | Run scenarios live, fix, re-test | this | Aldo | **Nov 1** | ✅ Done Nov 29: A–H, E/J, M pass live | `docs/testing/orchestrate-test-results-2026-11-22.md` |
 | — | Baseline timing: manual vs Sentinel | — | QA | Nov 4 | ⬜ To do | `docs/testing/timing-protocol.md` |
 
 Status key: ⬜ To do · 🟦 In progress · ⛔ Blocked · ✅ Done
