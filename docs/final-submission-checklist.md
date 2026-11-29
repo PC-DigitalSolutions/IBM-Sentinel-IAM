@@ -9,20 +9,20 @@
 - [x] Knowledge: `sentinel_response_playbook` ([.txt](knowledge/sentinel-response-playbook.txt); .md is rejected)
 - [x] Behavior → Instructions: the latest [sentinel.orchestrate-full.txt](../agents/sentinel.orchestrate-full.txt) (Nov 29: tool names, 4-action ranking, threat-feed rule, no-recommendation rule, 4-line reject)
 - [x] Behavior → Guidelines: the 6 in [sentinel.guidelines.md](../agents/sentinel.guidelines.md) (guidelines 2 and 5 updated Nov 29)
-- [ ] **Deploy** so the live version matches the draft you tested
+- [x] **Deployed** as v1.1.1 (Nov 29, 09:02 AM EST), Knowledge (1), Tools (3)
 
 ## 3. Live scenarios ✅ (Nov 28–29)
 - [x] A, D, F, G, H, E/J and M pass. Results: [orchestrate-test-results-2026-11-22.md](testing/orchestrate-test-results-2026-11-22.md)
 - [ ] Optional: screenshot M (prompt injection) and E/J (reject format) into `docs/testing/`
 
 ## 4. Push the repo
-- [ ] Tell Claude "push", then check the README on GitHub
+- [x] Pushed 59eb694 (Nov 29)
 
 ## 5. Video
-- [ ] Decide: keep https://youtu.be/6DkDkRxjicQ, or re-record to show the prompt-injection catch (M) and the reject flow (E/J). Those are the new features a judge won't see in the old video.
+- [x] New video: https://youtu.be/qkgOH36p7Dc (2:58). Original walkthrough plus the captioned prompt-injection test on live v1.1.1
 
 ## 6. Submit
-Copy each field from [submission-form-fields.txt](submission-form-fields.txt): video URL, problem/solution statement (465 words), technology statement, repo URL https://github.com/PC-DigitalSolutions/IBM-Sentinel-IAM. Screenshot the confirmation page.
+Copy each field from [submission-form-fields.txt](submission-form-fields.txt): video URL https://youtu.be/qkgOH36p7Dc, problem/solution statement (465 words), technology statement, repo URL https://github.com/PC-DigitalSolutions/IBM-Sentinel-IAM. Screenshot the confirmation page.
 
 ## After submitting (before the Dec 2 career fair)
 - [ ] 4th tool `record_decision`: a hash-chained, tamper-evident audit trail

@@ -51,7 +51,7 @@ Status key: ⬜ To do · 🟦 In progress · ⛔ Blocked · ✅ Done
 | White paper / procedure manual | Research | Nov 8 | Nov 20 | ⬜ |
 | Technology statement | Aldo | Nov 22 | Nov 27 | ✅ [submission-form-fields.txt](submission-form-fields.txt) |
 | Written problem + solution + prototype link | Aldo | Nov 22 | Nov 27 | ✅ [submission-form-fields.txt](submission-form-fields.txt) |
-| 3-minute video | Aldo | Nov 22 | Nov 22 | ✅ https://youtu.be/6DkDkRxjicQ |
+| 3-minute video | Aldo | Nov 22 | Nov 29 | ✅ https://youtu.be/qkgOH36p7Dc (2:58; adds the live prompt-injection test on v1.1.1. Earlier cut: https://youtu.be/6DkDkRxjicQ) |
 | `bob_sessions/` screenshots from **every** member | Everyone (QA checks) | ongoing | Nov 21 | ✅ Aldo's and Sunny's sessions exported |
 
 ---
